@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    USB Device Filter for JIA Hardware Abstraction Layer
+    
+    Declares supported USB devices for automatic detection:
+    - Arduino Uno (VID: 0x2341, PID: 0x0043)
+    - Arduino Mega (VID: 0x2341, PID: 0x0010)
+    - ESP32 DevKit (VID: 0x10C4, PID: 0xEA60)
+    - CP210x UART Bridge (VID: 0x10C4, PID: 0xEA60)
+    - FT232R UART (VID: 0x0403, PID: 0x6001)
+-->
+<resources>
+    <usb-device
+        vendor-id="9025"
+        product-id="67" />
+    <usb-device
+        vendor-id="9025"
+        product-id="16" />
+    <usb-device
+        vendor-id="4292"
+        product-id="60000" />
+    <usb-device
+        vendor-id="1027"
+        product-id="24597" />
+    <usb-device
+        vendor-id="1659"
+        product-id="8963" />
+</resources>

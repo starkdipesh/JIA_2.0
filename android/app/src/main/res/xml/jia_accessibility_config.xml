@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    JIA Accessibility Service Configuration
+    
+    This configuration enables deep screen parsing capabilities:
+    - Window content change detection
+    - UI tree traversal
+    - View ID retrieval for precise targeting
+    - Interactive window monitoring
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/accessibility_service_description"
+    android:packageNames="@null"
+    android:accessibilityEventTypes="
+        typeWindowStateChanged|
+        typeWindowContentChanged|
+        typeViewClicked|
+        typeViewFocused|
+        typeViewSelected|
+        typeNotificationStateChanged"
+    android:accessibilityFlags="
+        flagDefault|
+        flagIncludeNotImportantViews|
+        flagReportViewIds|
+        flagRequestEnhancedWebAccessibility|
+        flagRetrieveInteractiveWindows"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:notificationTimeout="100"
+    android:canRetrieveWindowContent="true"
+    android:canRequestTouchExplorationMode="false"
+    android:canRequestEnhancedWebAccessibility="true"
+    android:canControlMagnification="false"
+    android:canPerformGestures="true"
+    android:settingsActivity="com.jia.android.SettingsActivity" />

@@ -1,0 +1,49 @@
+[Unit]
+Description=JIA (Junior Intelligent Assistant) 2.0 System Daemon
+Documentation=https://github.com/jia-project/docs
+After=network.target sound.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=%I
+Environment="DISPLAY=:0"
+Environment="XAUTHORITY=/home/%I/.Xauthority"
+Environment="PULSE_RUNTIME_PATH=/run/user/%U/pulse"
+Environment="XDG_RUNTIME_DIR=/run/user/%U"
+
+# Main daemon process
+ExecStart=/usr/local/bin/jia-daemon --config /etc/jia/daemon.conf
+
+# Restart on failure
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/jia /tmp/jia
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+# Allow USB/Serial access (for HAL)
+SupplementaryGroup=dialout
+SupplementaryGroup=input
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jia-daemon
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- JIA Brand Colors -->
+    <color name="jia_primary">#16213E</color>
+    <color name="jia_primary_dark">#0F3460</color>
+    <color name="jia_accent">#00D4AA</color>
+    <color name="jia_background">#1A1A2E</color>
+    <color name="jia_divider">#33FFFFFF</color>
+    <color name="jia_hint">#80FFFFFF</color>
+    <color name="jia_error">#E74C3C</color>
+    <color name="jia_success">#00D4AA</color>
+    <color name="jia_warning">#F39C12</color>
+</resources>

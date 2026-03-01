@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.jia.android">
+
+    <!-- 
+        JIA 2.0 Android Manifest
+        
+        PERMISSION DOCUMENTATION:
+        This manifest declares all deep-level permissions required for JIA to function
+        as a system-level AI assistant across Android devices.
+    -->
+
+    <!-- ============================================ -->
+    <!-- CORE SYSTEM PERMISSIONS                      -->
+    <!-- ============================================ -->
+
+    <!-- System-level operation -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    
+    <!-- Keep running in background -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    
+    <!-- Ignore battery optimizations (Doze mode) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- ============================================ -->
+    <!-- ACCESSIBILITY SERVICE PERMISSIONS            -->
+    <!-- ============================================ -->
+
+    <!-- Required for AccessibilityService (screen parsing) -->
+    <uses-permission android:name="android.permission.BIND_ACCESSIBILITY_SERVICE" />
+
+    <!-- ============================================ -->
+    <!-- OVERLAY UI PERMISSIONS                       -->
+    <!-- ============================================ -->
+
+    <!-- System alert window (overlay above all apps) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- ============================================ -->
+    <!-- AUDIO/VOICE PERMISSIONS                      -->
+    <!-- ============================================ -->
+
+    <!-- Wake word detection and voice commands -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    
+    <!-- Audio focus management -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- ============================================ -->
+    <!-- NETWORK PERMISSIONS                          -->
+    <!-- ============================================ -->
+
+    <!-- gRPC/WebSocket communication with Core -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    
+    <!-- Local network discovery for Core connection -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- ============================================ -->
+    <!-- USB/SERIAL PERMISSIONS (HAL)                 -->
+    <!-- ============================================ -->
+
+    <!-- USB Host mode for Arduino/ESP32 control -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-permission android:name="android.permission.USB_PERMISSION" />
+    
+    <!-- Serial communication -->
+    <uses-permission android:name="android.permission.HARDWARE_TEST" />
+
+    <!-- ============================================ -->
+    <!-- HARDWARE BUTTON MONITORING                   -->
+    <!-- ============================================ -->
+
+    <!-- Screen on/off detection -->
+    <uses-permission android:name="android.permission.DEVICE_POWER" />
+
+    <!-- ============================================ -->
+    <!-- STORAGE PERMISSIONS (for caching)            -->
+    <!-- ============================================ -->
+
+    <!-- Model storage and logs -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    
+    <!-- Android 10+ scoped storage -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+
+    <!-- ============================================ -->
+    <!-- TELEPHONY PERMISSIONS (Emergency features)   -->
+    <!-- ============================================ -->
+
+    <!-- Emergency mode phone integration -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- ============================================ -->
+    <!-- BLUETOOTH PERMISSIONS (Wireless HAL)         -->
+    <!-- ============================================ -->
+
+    <!-- BLE for ESP32 communication -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+
+    <!-- ============================================ -->
+    <!-- VIBRATION PERMISSIONS                        -->
+    <!-- ============================================ -->
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- ============================================ -->
+    <!-- APPLICATION DECLARATION                      -->
+    <!-- ============================================ -->
+
+    <application
+        android:name=".JiaApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.JIA"
+        android:persistent="true"
+        android:extractNativeLibs="true"
+        tools:targetApi="34">
+
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ============================================ -->
+        <!-- FOREGROUND SERVICE (Core Coordinator)        -->
+        <!-- ============================================ -->
+
+        <service
+            android:name=".service.JiaForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:persistent="true"
+            android:process=":core">
+            
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="AI assistant service that needs to monitor hardware events 
+and maintain persistent connection to Core even when app is backgrounded." />
+        </service>
+
+        <!-- ============================================ -->
+        <!-- ACCESSIBILITY SERVICE (Screen Scanner)       -->
+        <!-- ============================================ -->
+
+        <service
+            android:name=".service.JiaSystemScanner"
+            android:enabled="true"
+            android:exported="true"
+            android:label="JIA Screen Scanner"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:process=":scanner">
+            
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/jia_accessibility_config" />
+        </service>
+
+        <!-- ============================================ -->
+        <!-- OVERLAY SERVICE (System Alert Window)          -->
+        <!-- ============================================ -->
+
+        <service
+            android:name=".ui.JiaOverlayService"
+            android:enabled="true"
+            android:exported="false"
+            android:process=":ui"
+            android:permission="android.permission.SYSTEM_ALERT_WINDOW" />
+
+        <!-- ============================================ -->
+        <!-- HARDWARE RECEIVERS                           -->
+        <!-- ============================================ -->
+
+        <!-- Boot Receiver - Auto-start on boot -->
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Hardware Button Receiver -->
+        <receiver
+            android:name=".receiver.HardwareButtonReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+                <action android:name="android.intent.action.SCREEN_ON" />
+                <action android:name="android.intent.action.SCREEN_OFF" />
+                <action android:name="com.jia.internal.VOLUME_UP" />
+                <action android:name="com.jia.internal.VOLUME_DOWN" />
+                <action android:name="com.jia.internal.POWER_PRESS" />
+            </intent-filter>
+        </receiver>
+
+        <!-- USB Device Receiver (HAL) -->
+        <receiver
+            android:name=".hal.UsbDeviceReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+                <action android:name="android.hardware.usb.action.USB_DEVICE_DETACHED" />
+            </intent-filter>
+            
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/usb_device_filter" />
+        </receiver>
+
+        <!-- AIDL Service for Core IPC -->
+        <service
+            android:name=".service.JiaCoreService"
+            android:enabled="true"
+            android:exported="true"
+            android:process=":core">
+            <intent-filter>
+                <action android:name="com.jia.core.INTERFACE" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

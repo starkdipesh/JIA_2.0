@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JIA 2.0</string>
+    <string name="accessibility_service_description">
+        JIA Screen Scanner enables the AI assistant to understand your screen context 
+        and perform actions on your behalf. It parses the UI tree to identify buttons, 
+        text fields, and interactive elements.
+    </string>
+</resources>

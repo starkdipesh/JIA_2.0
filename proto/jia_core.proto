@@ -1,0 +1,259 @@
+syntax = "proto3";
+
+package jia.core.ipc;
+
+option java_package = "com.jia.core.ipc";
+option java_multiple_files = true;
+option go_package = "jia/core/ipc";
+option python_package = "jia.core.ipc";
+
+/**
+ * JIA Core IPC Protocol
+ * 
+ * Defines the communication protocol between Platform Adapters (Android/PC)
+ * and the JIA Core (Brain). Uses gRPC for high-performance, bidirectional
+ * streaming communication.
+ */
+
+// Core service definition
+service JiaCoreService {
+    // Bidirectional streaming for real-time communication
+    rpc StreamCommands(stream PlatformMessage) returns (stream CoreResponse);
+    
+    // One-shot command processing
+    rpc ProcessCommand(CommandRequest) returns (CommandResponse);
+    
+    // Screen context update
+    rpc UpdateScreenContext(ScreenContext) returns (AckResponse);
+    
+    // Hardware event notification
+    rpc NotifyHardwareEvent(HardwareEvent) returns (AckResponse);
+    
+    // Voice input streaming
+    rpc StreamVoiceInput(stream AudioChunk) returns (stream VoiceResult);
+    
+    // Heartbeat/health check
+    rpc HealthCheck(HealthRequest) returns (HealthResponse);
+}
+
+// Message from platform adapter to core
+message PlatformMessage {
+    string message_id = 1;
+    int64 timestamp = 2;
+    MessageType type = 3;
+    
+    oneof payload {
+        CommandRequest command = 10;
+        ScreenContext screen_context = 11;
+        HardwareEvent hardware_event = 12;
+        VoiceInput voice_input = 13;
+        ContextRequest context_request = 14;
+    }
+}
+
+// Response from core to platform adapter
+message CoreResponse {
+    string message_id = 1;
+    int64 timestamp = 2;
+    ResponseType type = 3;
+    bool success = 4;
+    string error_message = 5;
+    
+    oneof payload {
+        ActionCommand action = 10;
+        VoiceResult voice_result = 11;
+        ContextResponse context = 12;
+        StatusUpdate status = 13;
+    }
+}
+
+// Message types
+enum MessageType {
+    UNKNOWN_MESSAGE = 0;
+    COMMAND = 1;
+    SCREEN_CONTEXT = 2;
+    HARDWARE_EVENT = 3;
+    VOICE_INPUT = 4;
+    CONTEXT_REQUEST = 5;
+    HEARTBEAT = 6;
+}
+
+// Response types
+enum ResponseType {
+    UNKNOWN_RESPONSE = 0;
+    ACTION = 1;
+    VOICE_RESULT = 2;
+    CONTEXT_DATA = 3;
+    STATUS_UPDATE = 4;
+    ERROR = 5;
+}
+
+// Command request from platform
+message CommandRequest {
+    string command_type = 1;
+    string command_id = 2;
+    bytes payload = 3;  // JSON encoded command data
+    int32 timeout_ms = 4;
+}
+
+// Command response from core
+message CommandResponse {
+    bool success = 1;
+    string result = 2;  // JSON encoded result
+    string error = 3;
+    int32 execution_time_ms = 4;
+}
+
+// Action command from core to platform
+message ActionCommand {
+    string action_type = 1;
+    string action_id = 2;
+    bytes payload = 3;  // JSON encoded action data
+    bool requires_result = 4;
+}
+
+// Screen context from platform
+message ScreenContext {
+    int64 timestamp = 1;
+    string platform = 2;  // "android", "windows", "linux"
+    
+    // Window/App info
+    WindowInfo window = 10;
+    
+    // UI elements (Android: Accessibility nodes, PC: OCR results)
+    repeated UIElement elements = 11;
+    
+    // Screenshot (optional, base64 encoded)
+    string screenshot_base64 = 12;
+    
+    // Screen dimensions
+    int32 screen_width = 13;
+    int32 screen_height = 14;
+    
+    // Active app info
+    string package_name = 15;  // Android
+    string process_name = 16;  // PC
+    string window_title = 17;
+}
+
+message WindowInfo {
+    string title = 1;
+    string class_name = 2;
+    string package_name = 3;
+    int32 window_id = 4;
+    Rect bounds = 5;
+}
+
+message UIElement {
+    string element_id = 1;
+    string element_type = 2;
+    string text = 3;
+    string content_description = 4;
+    Rect bounds = 5;
+    bool is_clickable = 6;
+    bool is_focusable = 7;
+    bool is_editable = 8;
+    bool is_visible = 9;
+    int32 depth = 10;
+    string view_id = 11;
+}
+
+message Rect {
+    int32 left = 1;
+    int32 top = 2;
+    int32 right = 3;
+    int32 bottom = 4;
+}
+
+// Hardware event from platform
+message HardwareEvent {
+    int64 timestamp = 1;
+    string event_type = 2;  // "keyboard", "mouse", "hotkey", "button"
+    
+    // Key event data
+    int32 key_code = 10;
+    string key_name = 11;
+    repeated string modifiers = 12;  // ["ctrl", "shift", "alt"]
+    
+    // Mouse/touch data
+    int32 x = 20;
+    int32 y = 21;
+    string button = 22;  // "left", "right", "middle"
+    
+    // Trigger method
+    string trigger_method = 30;  // "triple_volume", "hotkey", "long_press"
+}
+
+// Voice input
+message VoiceInput {
+    int64 timestamp = 1;
+    string session_id = 2;
+    bool is_final = 3;
+    float confidence = 4;
+    string transcription = 5;
+}
+
+message AudioChunk {
+    string session_id = 1;
+    int32 sequence_number = 2;
+    bytes audio_data = 3;  // PCM or encoded audio
+    bool is_final = 4;
+}
+
+message VoiceResult {
+    string session_id = 1;
+    bool is_final = 2;
+    string transcription = 3;
+    float confidence = 4;
+    repeated Alternative alternatives = 5;
+}
+
+message Alternative {
+    string transcription = 1;
+    float confidence = 2;
+}
+
+// Context request/response
+message ContextRequest {
+    string request_id = 1;
+    ContextType type = 2;
+    string query = 3;
+}
+
+enum ContextType {
+    SCREEN = 0;
+    APP_STATE = 1;
+    USER_HISTORY = 2;
+    AVAILABLE_ACTIONS = 3;
+}
+
+message ContextResponse {
+    string request_id = 1;
+    bytes context_data = 2;  // JSON encoded context
+}
+
+// Status update
+message StatusUpdate {
+    string status = 1;  // "listening", "processing", "executing", "idle"
+    string message = 2;
+    float progress = 3;  // 0.0 - 1.0
+}
+
+// Simple responses
+message AckResponse {
+    bool success = 1;
+    string message = 2;
+}
+
+// Health check
+message HealthRequest {
+    int64 timestamp = 1;
+    string platform = 2;
+}
+
+message HealthResponse {
+    bool healthy = 1;
+    string core_version = 2;
+    int64 timestamp = 3;
+    map<string, string> metrics = 4;
+}
